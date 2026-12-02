@@ -231,12 +231,12 @@ function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.creat
 async function send(){const b=$("go"),no=+$("sn").value,m=+$("sb").value;
  if(!PC&&!DEMO)return say("Pilih foto bukti transfer dulu.",1);
  const srv=D.cfg.notif==="callmebot"||D.cfg.notif==="fonnte";let w=null;
- if(!srv){try{w=window.open("","_blank")}catch(e){}}
- b.disabled=true;b.textContent="Mengirim…";
- try{const r=await call({a:"setor",m,no,file:PC});PC=null;await reload();selM=m;
+ if(!srv){try{w=window.open("","_blank");if(w)w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;text-align:center;padding:40px 16px;color:#1f8a5b"><h3>Menyimpan setoran…</h3><p>Mohon tunggu sebentar, WhatsApp akan terbuka otomatis.</p></body>')}catch(e){}}
+ b.disabled=true;b.textContent="Mengunggah bukti…";
+ try{const r=await call({a:"setor",m,no,file:PC});PC=null;selM=m;
   okSetor={nama:PM.get(no).n,bulan:MON[m],amt:PM.get(no).amt,auto:!!(r&&r.notified)};
   if(okSetor.auto){if(w)w.close()}else if(w)w.location.href=waLink(okSetor);
-  say("")}
+  say("");reload()}
  catch(e){if(w)w.close();say(e.message,1)}}
 
 function payout(m,k,pic){const s=slots(m).find(x=>x.k===k);if(!PM.get(s.no))return say("Penerima tidak ada di daftar peserta.",1);
