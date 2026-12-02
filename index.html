@@ -17,7 +17,7 @@ main{padding:12px 14px 90px;max-width:760px;margin:auto}.cr{text-align:center;co
 .hero .btn{background:#fff;color:#17734c;margin-top:10px}.ring{width:86px;height:86px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0);display:grid;place-items:center;flex:none}.ring b{width:66px;height:66px;border-radius:50%;background:#1f8a5b;display:grid;place-items:center;font-size:18px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{border:1px solid var(--bd);border-top:4px solid;border-radius:14px;background:var(--card);color:var(--tx);padding:10px 6px;text-align:center;font:inherit;cursor:pointer}
 .tile b{display:block;font-size:30px;line-height:1.1}.tile span{font-size:12px;color:var(--mu)}.tile.rd{border-top-color:var(--er)}.tile.or{border-top-color:var(--wr)}.tile.gr{border-top-color:var(--ok)}.tile.on{outline:2px solid var(--ac)}
-.big{font-size:24px;font-weight:700}.mu{color:var(--mu);font-size:12.5px}.bar{height:10px;background:var(--ac2);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.pvb{padding:5px 10px;border-radius:8px;border:1px solid var(--ac);background:transparent;color:var(--ac);font-size:12.5px;font-weight:600;cursor:pointer}.big{font-size:24px;font-weight:700}.mu{color:var(--mu);font-size:12.5px}.bar{height:10px;background:var(--ac2);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
 .rb{width:100%;background:none;border:0;border-bottom:1px solid var(--bd);color:var(--tx);text-align:left;font:inherit;cursor:pointer}.fl{flex:1;display:flex;flex-direction:column;min-width:0}
 .av{width:34px;height:34px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
@@ -105,7 +105,15 @@ function slots(m){const cs=cutBy(),g=[];(J[m]||[]).forEach((no,k)=>{const e=g.fi
   const gross=n*PAYOUT,p=PM.get(e.no);let cut=[],pot=0;if(p)for(const j of arr(e.no,Math.min(m,cur),cs)){if(pot+p.amt>gross)break;cut.push(j);pot+=p.amt}
   return Object.assign({},e,{nm,n,gross,cut,pot,net:gross-pot,done:false})})}
 const mon3=j=>MON[j].slice(0,3);
-const lnk=u=>u?` <a class="mu" href="${esc(u)}" target="_blank" rel="noopener">bukti</a>`:"";
+const lnk=u=>u?` <button class="pvb" data-pv="${esc(u)}">🔍 Lihat bukti</button>`:"";
+const fid=u=>{const m=String(u||"").match(/\/d\/([\w-]{15,})/)||String(u||"").match(/[?&]id=([\w-]{15,})/);return m?m[1]:""};
+function pvOpen(u){const id=fid(u),d=document.createElement("div");d.className="ov";d.style.cssText="align-items:center;z-index:60";
+ const safe=esc(u);
+ d.innerHTML=`<div class="card" style="width:min(96%,560px);margin:0;padding:12px"><div class="shh"><b>Bukti setoran</b><button class="x" id="pvx">✕</button></div><div id="pvb" style="min-height:200px;display:grid;place-items:center;text-align:center">${id?`<img id="pvi" alt="Bukti setoran" style="max-width:100%;max-height:70vh;border-radius:8px" src="https://drive.google.com/thumbnail?id=${id}&sz=w1400">`:`<div class="mu">Memuat…</div>`}</div><div class="mu" style="margin-top:8px"><a href="${safe}" target="_blank" rel="noopener">Buka di Google Drive</a> (jika gambar tidak tampil)</div></div>`;
+ document.body.appendChild(d);const cl=()=>d.remove();d.onclick=e=>{if(e.target===d)cl()};d.querySelector("#pvx").onclick=cl;
+ const im=d.querySelector("#pvi");
+ if(im)im.onerror=()=>{d.querySelector("#pvb").innerHTML=`<iframe src="https://drive.google.com/file/d/${id}/preview" style="width:100%;height:70vh;border:0;border-radius:8px" allow="autoplay"></iframe>`};
+ else d.querySelector("#pvb").innerHTML=`<iframe src="${safe}" style="width:100%;height:70vh;border:0"></iframe>`}
 const slotRow=(s,m)=>`<div class="row"><div><div>${s.ks.map(x=>x+1).join(", ")}. ${esc(s.nm)}${s.n>1?` <span class="b ok">${s.n} bukaan</span>`:""}</div>${D.admin&&PM.get(s.no)&&PM.get(s.no).rek?`<div class="mu">${esc(PM.get(s.no).rek)}</div>`:""}<div class="mu">${s.n>1?`${s.n} × ${rp(PAYOUT)} = `:""}${rp(s.gross)}${s.pot?` − potongan ${rp(s.pot)} (${s.cut.map(mon3).join(", ")})`:""} = <b>${rp(s.net)}</b>${s.done?lnk(s.b.url):""}</div>${D.admin?`<div style="margin-top:8px">${s.done?`<button class="btn sm g" data-u="${m}_${s.k}">Batal</button>${s.b&&s.b.url?"":` <button class="btn sm g" style="color:var(--ac);border-color:var(--ac)" data-pf="${s.k}" data-m="${m}">+ Bukti</button>`}`:`<button class="btn sm" data-p="${s.k}" data-m="${m}">Sudah transfer</button> <button class="btn sm g" style="color:var(--ac);border-color:var(--ac)" data-pf="${s.k}" data-m="${m}">+ Bukti</button>`}</div>`:""}</div><div style="text-align:right"><span class="b ${s.done?"ok":"wr"}">${s.done?"Ditransfer":"Belum"}</span></div></div>`;
 const opts=sel=>MON.map((m,i)=>`<option value="${i}" ${i===sel?"selected":""}>${m}${i===cur?" (berjalan)":""}</option>`).join("");
 
@@ -129,8 +137,9 @@ function yr(){const all=MON.map((_,i)=>sum(i)),pct=(a,b)=>b?Math.round(a/b*100):
 function sheet(mh){if(!dsel)return"";const cs=cutPlan(),M=cur,A=(a,n,l,c)=>`<button class="btn sm ${c||""}" data-a="${a}" data-m="${M}" data-n="${n}">${l}</button> `;let ttl,L,body;
  const who=(f,ad)=>f.map(p=>`<div class="row">${av(p.n)}<span class="fl">${esc(p.n)}<span class="mu">${rp(p.amt)}${D.admin&&stOf(M,p.no)?lnk(rows[key(M,p.no)].url):""}</span></span>${D.admin?`<span>${ad(p)}</span>`:""}</div>`).join("")||`<div class="mu">Tidak ada.</div>`;
  const pk=PL.filter(p=>!isPaid(M,p.no)&&!cs.has(M+"_"+p.no)),tu=PL.filter(p=>isPaid(M,p.no)&&stOf(M,p.no)!=="ok"),ok=PL.filter(p=>stOf(M,p.no)==="ok");
+ const whoV=f=>f.map(p=>{const r=rows[key(M,p.no)]||{},u=r.url;return `<div class="row" style="align-items:flex-start">${av(p.n)}<span class="fl">${esc(p.n)}<span class="mu">${rp(p.amt)}</span>${D.admin?(u?`<div style="margin-top:6px"><button class="pvb" data-pv="${esc(u)}">🔍 Lihat bukti</button></div>`:`<div class="mu" style="margin-top:6px">Belum ada bukti terunggah</div>`):""}</span>${D.admin?`<span style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-a="verify" data-m="${M}" data-n="${p.no}">✓ Terima</button><button class="btn sm g" data-rj="${p.no}" data-m="${M}">✕ Tolak</button></span>`:""}</div>`}).join("")||`<div class="mu">Tidak ada.</div>`;
  if(dsel==="belum"){ttl="Belum setor";L=pk;body=who(pk,p=>A("manual",p.no,"Catat"))}
- else if(dsel==="tunggu"){ttl="Menunggu verifikasi";L=tu;body=who(tu,p=>A("verify",p.no,"✓ Verifikasi")+A("cancel",p.no,"✕","g"))}
+ else if(dsel==="tunggu"){ttl="Menunggu verifikasi";L=tu;body=whoV(tu)}
  else if(dsel==="ok"){ttl="Sudah terverifikasi";L=ok;body=who(ok,p=>A("cancel",p.no,"✕","g"))}
  else if(dsel==="tg"){ttl="Tunggakan";const tg=PL.map(p=>({p,a:arr(p.no,M,cs)})).filter(x=>x.a.length);L=tg;body=tg.map(x=>`<div class="row">${av(x.p.n)}<span class="fl">${esc(x.p.n)}<span class="mu">${x.a.map(mon3).join(", ")}</span></span><b>${rp(x.a.length*x.p.amt)}</b></div>`).join("")||`<div class="mu">Tidak ada tunggakan.</div>`}
  else{const s=slots(M).find(x=>x.k===+dsel.slice(1));ttl="Bukaan "+MON[M];L=[1];body=s?slotRow(s,M):""}
@@ -189,6 +198,8 @@ function wire(a){const g=s=>a.querySelectorAll(s);
  const cp=$("cp");if(cp)cp.onclick=()=>{try{navigator.clipboard.writeText(D.cfg.rek).then(()=>cp.textContent="Tersalin ✓")}catch(e){}};
  const go=$("go");if(go)go.onclick=send;
  g("[data-a]").forEach(x=>x.onclick=()=>{const mm=x.dataset.m!==undefined?+x.dataset.m:selM;act({a:x.dataset.a,key:mm+"_"+x.dataset.n,m:mm,no:+x.dataset.n})});
+ g("[data-pv]").forEach(x=>x.onclick=e=>{e.stopPropagation();pvOpen(x.dataset.pv)});
+ g("[data-rj]").forEach(x=>x.onclick=async()=>{const mm=+x.dataset.m,no=+x.dataset.rj;if(await ask("Tolak setoran ini?",{html:"Status kembali menjadi Belum setor. Peserta bisa mengirim ulang bukti.",ok:"Ya, tolak"}))act({a:"cancel",key:mm+"_"+no,m:mm,no})});
  g("[data-p]").forEach(x=>x.onclick=()=>payout(+x.dataset.m,+x.dataset.p));g("[data-pf]").forEach(x=>x.onclick=()=>payout(+x.dataset.m,+x.dataset.pf,true));
  g("[data-u]").forEach(x=>x.onclick=async()=>{if(await ask("Batalkan catatan transfer?",{html:"Status bukaan ini kembali menjadi Belum.",ok:"Ya, batalkan"}))act({a:"undoPayout",key:x.dataset.u})});
  const lgf=$("lgf");if(lgf)lgf.onchange=()=>{const f=lgf.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const S=160,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,S,S);const k=Math.max(S/im.width,S/im.height),w=im.width*k,hh=im.height*k;x.drawImage(im,(S-w)/2,(S-hh)/2,w,hh);let q=.88,d=c.toDataURL("image/jpeg",q);while(d.length>30000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}URL.revokeObjectURL(u);draft.cfg.logo=d;render()};im.onerror=()=>{URL.revokeObjectURL(u);say("File gambar tidak bisa dibaca.",1)};im.src=u};
