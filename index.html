@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id"><head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Arisan HD"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f8a5b"><meta charset="utf-8">
+<html lang="id"><head><script>/* Jika dibuka lewat alamat lama (netlify.app), pindah otomatis ke GitHub Pages */if(/(^|\.)netlify\.app$/.test(location.hostname)){try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});if(window.caches)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})})}catch(e){}location.replace("https://epiaw.github.io/hd-arisan/"+location.search+location.hash)}</script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Arisan HD"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f8a5b"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arisan HD</title>
 <style>
@@ -86,6 +86,9 @@ const call=o=>DEMO?demo(o):(o.a==="load"?Promise.race([raw(o),new Promise((_,no)
 let AF=false;const LK=()=>DEMO?"arisan_pub_demo":"arisan_pub";let MY=(()=>{try{return JSON.parse(localStorage.getItem(LK()+"_my"))}catch(e){return null}})();const svMY=v=>{MY=v;try{v?localStorage.setItem(LK()+"_my",JSON.stringify(v)):localStorage.removeItem(LK()+"_my")}catch(e){}};
 const ask=(t,o={})=>new Promise(res=>{const d=document.createElement("div");d.className="ov";d.style.cssText="align-items:center;z-index:40";d.innerHTML=`<div class="card" style="width:min(92%,380px);margin:0"><b style="font-size:16px">${esc(t)}</b><div style="margin:10px 0 14px">${o.html||""}</div>${o.input?`<input id="aq" autocomplete="off" placeholder="${esc(o.input)}">`:""}<div style="display:flex;gap:8px"><button class="btn" id="aN" style="background:transparent;color:var(--mu);border:1px solid var(--bd)">Batal</button><button class="btn" id="aY">${esc(o.ok||"OK")}</button></div></div>`;document.body.appendChild(d);const done=v=>{d.remove();res(v)};d.querySelector("#aN").onclick=()=>done(false);d.querySelector("#aY").onclick=()=>{if(o.need&&d.querySelector("#aq").value.trim()!==o.need)return;done(true)}});
 const say=(t,e)=>{msg=t;err=!!e;render()};
+/* Layar tunggu di dalam aplikasi (pengganti tab kosong) */
+const busy=t=>{unbusy();const d=document.createElement("div");d.id="busy";d.className="ov";d.style.cssText="align-items:center;z-index:50";d.innerHTML=`<div class="card" style="margin:0;text-align:center;width:min(86%,320px)"><svg class="logo" style="width:56px;height:56px;margin:0 auto;animation:pl 1.4s ease-in-out infinite"><use href="#logo"/></svg><div style="margin-top:10px"><b>${esc(t)}</b></div><div class="mu">Jangan tutup halaman ini</div></div>`;document.body.appendChild(d)};
+const unbusy=()=>{const d=$("busy");if(d)d.remove()};
 
 function derive(){const c=D.cfg,[y,m]=c.mulai.split("-").map(Number);N=+c.bulan||12;
  MON=[...Array(N)].map((_,i)=>{const t=m-1+i;return MN[t%12]+"'"+String((y+Math.floor(t/12))%100)});
@@ -153,7 +156,7 @@ function rekap(){const t=sum(selM),cs=cutBy();
 
 const waNum=()=>{let n=String(D.cfg.wa||"6285223019449").replace(/\D/g,"");if(n.startsWith("0"))n="62"+n.slice(1);return n};
 const waLink=o=>"https://wa.me/"+waNum()+"?text="+encodeURIComponent("Assalamualaikum, saya "+o.nama+" sudah setor arisan "+o.bulan+" sebesar "+rp(o.amt)+". Bukti transfer sudah saya unggah di aplikasi. Mohon dicek, terima kasih.");
-function setor(){const c=D.cfg,w=okSetor?`<div class="card" style="border-color:#16a34a"><b class="ok">✅ Setoran terkirim</b><div class="mu" style="margin:4px 0 10px">${esc(okSetor.nama)} · ${okSetor.bulan} · ${rp(okSetor.amt)} sudah masuk rekap. ${okSetor.auto?"Admin sudah diberi tahu otomatis lewat WhatsApp.":"WhatsApp admin dibuka otomatis; jika tidak terbuka, tekan tombol hijau di bawah."}</div>${okSetor.auto?"":`<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="${waLink(okSetor)}" target="_blank" rel="noopener" data-wa="1">Konfirmasi ke WhatsApp admin</a>`}<button class="more" data-go="${D.admin?"rekap":"dash"}"><span>${D.admin?"Lihat rekap":"Lihat dasbor"}</span><span>›</span></button></div>`:"";
+function setor(){const c=D.cfg,w=okSetor?`<div class="card" style="border-color:#16a34a"><b class="ok">✅ Setoran terkirim</b><div class="mu" style="margin:4px 0 10px">${esc(okSetor.nama)} · ${okSetor.bulan} · ${rp(okSetor.amt)} sudah masuk rekap. ${okSetor.auto?"Admin sudah diberi tahu otomatis lewat WhatsApp.":"Langkah terakhir: tekan tombol hijau di bawah untuk mengabari admin lewat WhatsApp."}</div>${okSetor.auto?"":`<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366;color:#fff;padding:14px 16px;font-size:16px" href="${waLink(okSetor)}">💬 Konfirmasi ke WhatsApp admin</a>`}<button class="more" data-go="${D.admin?"rekap":"dash"}"><span>${D.admin?"Lihat rekap":"Lihat dasbor"}</span><span>›</span></button></div>`:"";
  return w+`${c.rek?`<div class="card"><div class="mu">Transfer ke</div><b>${esc(c.bank)} ${esc(c.rek)}</b> <span class="mu">a.n. ${esc(c.an||"-")}</span><br><button class="btn sm" id="cp" style="margin-top:8px">Salin nomor</button></div>`:""}<div class="card"><label>Nama peserta</label><select id="sn">${PL.map(p=>`<option value="${p.no}" ${p.no===SN?"selected":""}>${esc(p.n)} · ${rp(p.amt)}</option>`).join("")}</select>
  <label>Bulan setoran</label><select id="sb">${opts(SB===null?cur:SB)}</select><label>Foto bukti transfer${DEMO?" (mode contoh: boleh dikosongkan)":""}</label><div class="pk"><button class="btn sm" data-pick="c">📷 Foto langsung</button><button class="btn sm" data-pick="g">🖼 Pilih gambar / screenshot</button></div><div id="pv">${PC?`<img src="data:image/jpeg;base64,${PC.b64}" alt="Bukti"><div class="mu ok">✓ Sudah dikecilkan otomatis: ${PC.kb} KB</div>`:`<div class="mu">Belum ada foto dipilih</div>`}</div><div style="height:12px"></div>
  <button class="btn" id="go">Kirim setoran</button><div class="mu" style="margin-top:8px">Setoran langsung masuk ke rekap bulan terpilih. Pengurus akan memverifikasi.</div></div>`}
@@ -189,7 +192,6 @@ function render(){if(D)window.__ok=true;nav();$("dt").textContent=new Date().toL
  const mh=msg?`<div class="msg ${err?"e":""}">${esc(msg)}</div>`:"";a.innerHTML=(dsel?"":mh)+({dash,rekap:()=>rekap()+yr(),setor,jadwal,daftar:daftarTab,admin:adminTab})[tab]()+(dsel&&tab==="dash"?sheet(mh):"")+`<div class="mu" style="text-align:center;margin:14px"><a href="#" id="swr">Ganti pengguna</a></div>`;wire(a)}
 
 function wire(a){const g=s=>a.querySelectorAll(s);
- g("[data-wa]").forEach(x=>x.addEventListener("click",()=>{setTimeout(()=>{okSetor=null;render();scrollTo(0,0)},600)}));
  g("[data-go]").forEach(x=>x.onclick=()=>{tab=x.dataset.go;selM=cur;msg="";okSetor=null;dsel=null;render();scrollTo(0,0)});
  const sm=$("sm");if(sm)sm.onchange=e=>{selM=+e.target.value;render()};
  g("[data-sh]").forEach(x=>x.onclick=()=>{dsel=x.dataset.sh;render()});const sx=$("shx");if(sx)sx.onclick=()=>{dsel=null;render()};const ov=$("ov");if(ov)ov.onclick=e=>{if(e.target===ov){dsel=null;render()}};const rt=$("rt");if(rt)rt.onclick=()=>{msg="";err=false;render();reload()};
@@ -224,20 +226,19 @@ function wire(a){const g=s=>a.querySelectorAll(s);
   const req=k==="cfg"?{a:"saveCfg",cfg:draft.cfg}:k==="peserta"?{a:"savePeserta",list:draft.peserta}:{a:"saveJadwal",jadwal:draft.jadwal};
   x.disabled=true;try{await call(req);draft=null;await reload();say("Tersimpan.")}catch(e){x.disabled=false;say(e.message,1)}})}
 
-function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>no(new Error("File bukan gambar."));im.onload=()=>{URL.revokeObjectURL(u);let L=1100,q=.7,r;const c=document.createElement("canvas");
- for(let i=0;i<9;i++){const k=Math.min(1,L/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);r=c.toDataURL("image/jpeg",q).split(",")[1];if(r.length*.75<=100000)break;if(q>.45)q-=.1;else L*=.85}
+function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>no(new Error("File bukan gambar."));im.onload=()=>{URL.revokeObjectURL(u);let L=900,q=.65,r;const c=document.createElement("canvas");
+ for(let i=0;i<9;i++){const k=Math.min(1,L/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);r=c.toDataURL("image/jpeg",q).split(",")[1];if(r.length*.75<=60000)break;if(q>.45)q-=.1;else L*=.85}
  ok({type:"image/jpeg",b64:r,kb:Math.round(r.length*.75/1024)})};im.src=u})}
 
+/* Kirim setoran: tanpa membuka tab kosong. Loading tampil di dalam aplikasi,
+   lalu muncul kartu hijau + tombol WhatsApp (satu ketukan). */
 async function send(){const b=$("go"),no=+$("sn").value,m=+$("sb").value;
  if(!PC&&!DEMO)return say("Pilih foto bukti transfer dulu.",1);
- const srv=D.cfg.notif==="callmebot"||D.cfg.notif==="fonnte";let w=null;
- if(!srv){try{w=window.open("","_blank");if(w)w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:sans-serif;text-align:center;padding:40px 16px;color:#1f8a5b"><h3>Menyimpan setoran…</h3><p>Mohon tunggu sebentar, WhatsApp akan terbuka otomatis.</p></body>')}catch(e){}}
- b.disabled=true;b.textContent="Mengunggah bukti…";
+ b.disabled=true;busy("Mengunggah bukti setoran…");
  try{const r=await call({a:"setor",m,no,file:PC});PC=null;selM=m;
   okSetor={nama:PM.get(no).n,bulan:MON[m],amt:PM.get(no).amt,auto:!!(r&&r.notified)};
-  if(okSetor.auto){if(w)w.close()}else if(w)w.location.href=waLink(okSetor);
-  say("");reload()}
- catch(e){if(w)w.close();say(e.message,1)}}
+  unbusy();say("");scrollTo(0,0);reload()}
+ catch(e){unbusy();say(e.message,1)}}
 
 function payout(m,k,pic){const s=slots(m).find(x=>x.k===k);if(!PM.get(s.no))return say("Penerima tidak ada di daftar peserta.",1);
  const go=async f=>{try{const file=f?await shrink(f):null;await call({a:"payout",m,k,no:s.no,bruto:s.gross,pot:s.pot,net:s.net,cut:s.cut,file});await reload();say(f&&s.done?"Bukti transfer ditambahkan.":"Bukaan "+s.nm+" tercatat sudah ditransfer: "+rp(s.net))}catch(e){say(e.message,1)}};
